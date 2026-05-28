@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Layers,
@@ -9,8 +9,10 @@ import {
   CalendarDays,
   Settings,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -19,8 +21,27 @@ const navItems = [
   { href: "/calendar", label: "Calendario", icon: CalendarDays },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  user: { name: string; email: string };
+}
+
+export function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  const initials = user.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <aside className="flex h-screen w-64 flex-col bg-gray-900 text-white">
@@ -47,7 +68,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-gray-800 px-3 py-4">
+      <div className="border-t border-gray-800 px-3 py-4 space-y-1">
         <Link
           href="/settings"
           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-400 hover:bg-gray-800 hover:text-white transition-colors"
@@ -55,6 +76,23 @@ export function Sidebar() {
           <Settings className="h-5 w-5" />
           Impostazioni
         </Link>
+
+        <div className="flex items-center gap-3 px-3 py-2.5 mt-2 rounded-lg border border-gray-800">
+          <div className="h-8 w-8 rounded-full bg-violet-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+            {initials}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-white truncate">{user.name}</p>
+            <p className="text-xs text-gray-400 truncate">{user.email}</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            title="Esci"
+            className="text-gray-500 hover:text-red-400 transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </aside>
   );
