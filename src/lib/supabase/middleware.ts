@@ -31,8 +31,12 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
+  const isDevRoute = pathname.startsWith("/dev-login");
 
-  if (!user && !isAuthPage) {
+  // Dev bypass: skip auth if valid dev cookie is set
+  const devBypass = request.cookies.get("_dev_bypass")?.value === "triskell-dev-2026";
+
+  if (!user && !isAuthPage && !isDevRoute && !devBypass) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
