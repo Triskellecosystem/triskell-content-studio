@@ -7,7 +7,6 @@ import {
   Layers,
   Radio,
   CalendarDays,
-  Wrench,
   Settings,
   Sparkles,
   LogOut,
@@ -20,7 +19,6 @@ const navItems = [
   { href: "/carousel", label: "Caroselli", icon: Layers },
   { href: "/monitoring", label: "Monitoring", icon: Radio },
   { href: "/calendar", label: "Calendario", icon: CalendarDays },
-  { href: "/tools", label: "Strumenti", icon: Wrench },
 ];
 
 interface SidebarProps {
